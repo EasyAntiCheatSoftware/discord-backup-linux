@@ -129,7 +129,7 @@ impl Drop for Echo {
 pub fn secret(prompt: &str) -> Result<Secret> {
     ensure!(
         io::stdin().is_terminal(),
-        "Use a terminal for hidden input or supply a private file"
+        "Open a terminal to enter hidden input"
     );
     let guard = Echo(termios::tcgetattr(io::stdin())?);
     let mut hidden = guard.0.clone();

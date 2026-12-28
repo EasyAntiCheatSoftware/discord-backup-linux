@@ -37,7 +37,7 @@ struct Cli {
 }
 #[derive(Subcommand)]
 enum Cmd {
-    /// Import a Discord ZIP or sign in with Discord
+    /// Import a Discord ZIP or sign in with a browser or OAuth2 access token
     Backup(Options),
     /// Time a backup in temporary storage
     SpeedTest(Options),
@@ -92,6 +92,9 @@ struct Options {
     /// Private session saved with authorize
     #[arg(long)]
     session_file: Option<PathBuf>,
+    /// Prompt privately for a Discord OAuth2 access token (identify and guilds)
+    #[arg(long, conflicts_with_all = ["package", "client_id", "session_file"])]
+    prompt_token: bool,
     /// Backup directory
     #[arg(short, long)]
     output: Option<PathBuf>,
@@ -113,22 +116,31 @@ fn run_backup(mut opts: Options, pw: Option<&Path>, bench: bool) -> Result<(Path
         && opts.session_file.is_none()
         && opts.client_id.is_none()
         && opts.invite_channels.is_none()
+        && !opts.prompt_token
     {
         ui::menu(&[
             ("1", "Import a Discord data ZIP"),
             ("2", "Sign in with Discord"),
+            ("3", "Enter a Discord OAuth2 access token"),
         ]);
-        if choice("Source", &["1", "2"])? == "1" {
-            opts.package = Some(path("Discord ZIP")?)
+        match choice("Source", &["1", "2", "3"])?.as_str() {
+            "1" => opts.package = Some(path("Discord ZIP")?),
+            "3" => opts.prompt_token = true,
+            _ => {}
         }
     }
     let source = if let Some(p) = opts.package {
         Source::Package(Box::new(package::Package::open(&expand(&p))?))
     } else {
-        ui::note("Browser sign-in saves your server list and available profile images.");
-        let session = opts.session_file.as_deref().map(expand);
-        let mut api = oauth::login(opts.client_id.as_deref(), session.as_deref(), None)?;
-        let me = api.get("/users/@me")?;
+        ui::note("Online backups save your server list and available profile images.");
+        let (api, me) = if opts.prompt_token {
+            oauth::prompt_login()?
+        } else {
+            let session = opts.session_file.as_deref().map(expand);
+            let mut api = oauth::login(opts.client_id.as_deref(), session.as_deref(), None)?;
+            let me = api.get("/users/@me")?;
+            (api, me)
+        };
         Source::Online { api, me }
     };
     let invites = if let Some(p) = opts.invite_channels {
@@ -215,7 +227,17 @@ fn interactive(pw: Option<&Path>) -> Result<()> {
     }
 }
 fn run() -> Result<bool> {
-    let cli = Cli::parse();
+    let cli = Cli::try_parse().unwrap_or_else(|error| {
+        // clap normally includes the offending argument in its error output.
+        // A user might have pasted a token after the prompt flag by mistake.
+        if error.use_stderr() && std::env::args_os().any(|arg| {
+            arg == "--prompt-token" || arg.as_encoded_bytes().starts_with(b"--prompt-token=")
+        }) {
+            eprintln!("Invalid options. Use backup --prompt-token alone and paste the token at the hidden prompt.");
+            std::process::exit(2);
+        }
+        error.exit()
+    });
     ui::init(cli.color)?;
     let pw = cli.passphrase_file.as_deref();
     match cli.command {

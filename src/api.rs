@@ -163,6 +163,11 @@ impl Api for Client {
                 Err(_) => bail!("Discord connection failed. Check any changes before retrying"),
             };
             let status = r.status();
+            if status == 401 && path == "/oauth2/@me" {
+                bail!(
+                    "Discord rejected the OAuth2 access token. Check its expiry or use browser sign-in"
+                );
+            }
             if status == 429 {
                 self.limits += 1;
                 throttles += 1;

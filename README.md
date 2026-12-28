@@ -38,8 +38,9 @@ Choose **1 · Back up account** and select a source.
 | --- | --- |
 | [Discord data ZIP](https://support.discord.com/hc/en-us/articles/360004957991-Your-Discord-Data-Package) | Offline import of your profile, relationships, server list, folders, DM contacts and groups where present. Leave the ZIP intact. |
 | [Sign in with Discord](docs/USAGE.md#browser-sign-in) | A fresh server list and available profile images. Requires your Discord application ID and a one-time redirect setup. |
+| [Enter a Discord OAuth2 access token](docs/USAGE.md#manual-token-login) | The same online backup using a hidden prompt. Requires `identify` and `guilds`. The app keeps the token in memory for this run only. |
 
-**Coming from 1.x?** Your existing encrypted and legacy JSON backups still open. Version 2 uses browser authorization or an exported ZIP. Session scanning, raw user tokens and private settings writes are retired. Old schedules need [new credentials and units](docs/USAGE.md#scheduled-backups).
+**Coming from 1.x?** Existing encrypted and legacy JSON backups still open. Manual login accepts OAuth2 access tokens only. Session scanning, Discord client session tokens and private settings writes are retired. Old schedules need [new credentials and units](docs/USAGE.md#scheduled-backups).
 
 The app shows an account estimate before collection and keeps up to five timing samples per account and mode. Files go to `~/.local/share/discord-backup-linux/backups` by default. [Optional bot-created invitations](docs/USAGE.md#invitations) require an explicit channel list and confirmation.
 
@@ -60,6 +61,7 @@ Choose **2 · Recover a backup**. Pick a recent file, enter a different folder o
 
 ```sh
 ./run.sh backup --package ~/Downloads/package.zip
+./run.sh backup --prompt-token
 ./run.sh recover /path/to/backups
 ./run.sh inspect /path/to/file.bkup
 ./run.sh export /path/to/file.bkup --output ~/discord-recovery

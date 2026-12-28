@@ -17,7 +17,7 @@ Run as a regular user with makepkg configured.
 
 ```sh
 ./build-arch.sh
-sudo pacman -U dist/arch/discord-backup-linux-2.0.0-1-*.pkg.tar.zst
+sudo pacman -U dist/arch/discord-backup-linux-2.1.0-1-*.pkg.tar.zst
 ```
 
 The script stages only files named in `release-files.txt` and fills the version and checksum in `packaging/arch/PKGBUILD`. The package builds from Cargo.lock and runs the Rust tests. The package includes a desktop entry. Earlier bundled builds in `builds/` belong to the Python releases.

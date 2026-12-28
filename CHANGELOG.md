@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0 · 2026-12-28
+
+- Added a hidden Discord OAuth2 access token prompt in the backup menu and via `backup --prompt-token`. The app checks the user, expiry and required scopes before collection. Manual login works without a browser or saved session.
+
 ## 2.0.0 · 2026-12-28
 
 - Rewrote the application, offline tests and terminal demo renderer in Rust. GnuPG remains the encryption backend.

@@ -202,6 +202,55 @@ fn cli_rejects_bad_choices_and_controls_color() {
     t.run(&["--color", "sometimes"], 2);
 }
 #[test]
+fn token_prompt_is_exclusive_and_never_takes_a_secret_argument() {
+    let t = Test::new();
+    for arg in ["--package", "--client-id", "--session-file"] {
+        t.run(&["backup", "--prompt-token", arg, "example"], 2);
+    }
+    for args in [
+        vec!["backup", "--prompt-token=example"],
+        vec!["backup", "--prompt-token", "example"],
+    ] {
+        let out = t.run(&args, 2);
+        assert!(out.stdout.is_empty());
+        assert!(!String::from_utf8(out.stderr).unwrap().contains("example"));
+    }
+    let o = t.run(&["backup", "--prompt-token"], 1);
+    let s = String::from_utf8(o.stderr).unwrap();
+    assert!(s.contains("terminal"));
+    assert!(!t.p("config").exists() && !t.p("data").exists());
+}
+
+#[test]
+fn token_menu_requires_a_terminal() {
+    let t = Test::new();
+    let mut child = t
+        .cmd()
+        .arg("backup")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"3\nfixture\n")
+        .unwrap();
+    let result = child.wait_with_output().unwrap();
+    let stdout = String::from_utf8(result.stdout).unwrap();
+    assert!(stdout.contains("Enter a Discord OAuth2 access token"));
+    assert!(!stdout.contains("fixture"));
+    assert!(
+        String::from_utf8(result.stderr)
+            .unwrap()
+            .contains("terminal")
+    );
+    assert_eq!(result.status.code(), Some(1));
+}
+
+#[test]
 fn signal_keeps_an_authenticated_checkpoint() {
     let t = Test::new();
     sample::fixture(&t.p("data.zip"), false);

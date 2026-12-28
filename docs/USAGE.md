@@ -27,6 +27,18 @@ The expected layout includes `Account/user.json`, `Servers/index.json` or server
 
 The [OAuth authorization code flow](https://docs.discord.com/developers/topics/oauth2) uses PKCE and requests `identify` and `guilds`. It only reads the [current user and server list](https://docs.discord.com/developers/resources/user) plus available avatar and banner images. It cannot supply your relationships, DM contacts, private settings or arbitrary invites. Use a package for broader coverage. Interactive sign-in does not persist the grant.
 
+## Manual token login
+
+Choose **Back up account → 3 · Enter a Discord OAuth2 access token** or run the following command.
+
+```sh
+./run.sh backup --prompt-token
+```
+
+Paste your Discord OAuth2 **access token** at the hidden prompt and press Enter. The optional `Bearer ` prefix is accepted. Keep the token out of command arguments, chat and screenshots. The app checks the [current authorization](https://docs.discord.com/developers/topics/oauth2#get-current-authorization-information) for a valid user, expiry and both `identify` and `guilds`. Choose a separate passphrase for the encrypted backup.
+
+This option saves the same server list and available profile images as browser sign-in. It skips browser setup if you already have an access token from an authorized application. It does not accept a Discord client session, bot token, refresh token or application secret. If you have no OAuth2 access token, choose [browser sign-in](#browser-sign-in). For automatic renewal use [scheduled backups](#scheduled-backups).
+
 ## Invitations
 
 Existing valid invite codes in older backups and vanity codes present in imported guild records are retained. For new invites during browser sign-in, install your own bot with **View Channel** and **Create Invite** permission in the selected channels. Provide a JSON object mapping server IDs to channel IDs, for example `{"123":"456"}`. Replace both example IDs.
