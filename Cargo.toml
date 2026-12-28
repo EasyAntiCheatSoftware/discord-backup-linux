@@ -1,0 +1,37 @@
+[package]
+name = "discord-backup-linux"
+version = "2.0.0"
+edition = "2024"
+rust-version = "1.90"
+license = "AGPL-3.0-only"
+description = "Encrypted Discord account backups and guided recovery on Linux"
+repository = "https://github.com/EasyAntiCheatSoftware/discord-backup-linux"
+publish = false
+
+[[bin]]
+name = "discord-backup"
+path = "src/main.rs"
+
+[dependencies]
+anyhow = "1"
+base64 = "0.22"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+clap = { version = "4.6", features = ["derive"] }
+getrandom = "0.4"
+nix = { version = "0.31", features = ["fs", "term", "user", "signal", "poll"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+sha2 = "0.10"
+signal-hook = "0.4"
+tempfile = "3"
+ureq = { version = "2.12", features = ["json"] }
+url = "2"
+zeroize = "1"
+zip = { version = "9.2", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+
+[dev-dependencies]
+ab_glyph = "0.2"
+gif = "0.14"
+png = "0.18"
+
+[profile.release]
+strip = "symbols"

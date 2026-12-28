@@ -1,11 +1,11 @@
-# Security reports
+# Security and privacy
 
-The current release series is 1.8.x. Older snapshots have no separate maintenance branch.
+Report suspected vulnerabilities privately through GitHub if private reporting is enabled. Otherwise open an issue asking for a private contact channel. Never post account data, raw API responses, credentials, backups or recovery pages.
 
-Report vulnerabilities through this repository's GitHub **Security → Report a vulnerability** option when available. If private reporting is unavailable, open an issue asking for a private reporting channel without exploit details or sensitive data. Do not attach real tokens, passphrases, backups, private credential files, account exports, or unredacted HTTP traffic to a public issue.
-
-Include the affected version, entry point, prerequisites, a minimal synthetic reproduction, and the observed impact. An imported backup should be synthetic. Distinguish control of a backup field or remote Discord metadata from preexisting control of the local user's code, configuration, or files.
-
-The application is a single-user Linux CLI, not a sandbox or a multi-user service. It trusts the invoking OS/account, Python/GnuPG dependencies, and configured HTTPS proxy/CA environment. Optional unattended token/passphrase files are plaintext protected by permissions. Encryption does not protect an unlocked export, a compromised user account, or a forgotten passphrase. Private Discord endpoints and account-automation restrictions are external compatibility risks.
-
-Release checks combine an explicit file manifest, credential/private-path pattern checks, package content comparison and manual payload inspection. Pattern checks are a backstop; they cannot prove arbitrary source text contains no secret. See docs/REVIEW.md for tested controls and limits.
+- Choose a long, unique passphrase and keep it separate. The device, shell environment and GnuPG executable must be trusted. Sensitive data exists in process memory and can reach swap or a crash dump.
+- The original Discord ZIP, legacy JSON, exported recovery directory and scheduled credentials are plaintext. Keep them private. Existing parent permissions are unchanged.
+- Browser sign-in uses Discord OAuth. The interactive app does not read client or browser session stores. Only `authorize` explicitly saves a renewable session, which later runs can rotate. Revoke unused grants in Discord.
+- The default file location is `~/.local/share/discord-backup-linux/backups`. The sibling timing cache holds numeric samples under hashed account and mode names. Filenames reveal timestamps and partial status.
+- Treat imported files as untrusted. Do not rely on partial output from failed decryption. Keep the original encrypted file while verifying an export.
+- Bot publishing makes selected information available to the owner, administrators and bot. Permissions can change immediately after verification. Use a trusted private server or keep recovery offline.
+- Version 2 uses the same [standalone format](UNLOCK_BACKUP.md) as earlier Linux releases. For data flow and encryption details see [architecture](docs/ARCHITECTURE.md).

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0 · 2026-12-28
+
+- Rewrote the application, offline tests and terminal demo renderer in Rust. GnuPG remains the encryption backend.
+- Replaced client session scanning and personal-token access with official data ZIP imports and browser OAuth. New invitations are opt-in for selected bot channels.
+- Kept encrypted and legacy file compatibility, partial recovery, account estimates, the offline page and the private bot hub.
+- Replaced private account settings writes with an offline folder guide and export of saved settings. Existing scheduled jobs require migration.
+- Added a native Arch build and refreshed the screenshots and command guides.
+
 ## 1.8.0 · 2026-11-24
 
 - Keep the main menu to Back up, Recover and Exit. All previous commands remain available. Folder and GIF restores share the recovery menu, and browser scanning is an explicit account choice.

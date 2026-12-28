@@ -6,69 +6,66 @@ Encrypted Discord account backups and guided recovery on Linux. Inspired by [Its
 
 [![Offline checks](https://github.com/EasyAntiCheatSoftware/discord-backup-linux/actions/workflows/check.yml/badge.svg)](https://github.com/EasyAntiCheatSoftware/discord-backup-linux/actions/workflows/check.yml)
 ![Linux](https://img.shields.io/badge/Platform-Linux-1793D1?logo=linux&logoColor=white)
-![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-2024-CE6842?logo=rust&logoColor=white)
 [![AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-8b5cf6)](LICENSE)
 
-**[Quick start](#quick-start) · [Arch build](builds/v1.8.0) · [Unlock a backup](UNLOCK_BACKUP.md) · [Usage guide](docs/USAGE.md)**
+**[Quick start](#quick-start) · [Backup sources](#back-up) · [Unlock a backup](UNLOCK_BACKUP.md) · [Usage guide](docs/USAGE.md)**
 
-![Terminal demo showing the whole-account ETA and backup summary](builds/v1.8.0/screenshots/demo.gif)
+![Demo of the Rust terminal app saving an encrypted Discord package](docs/screenshots/demo.gif)
 
 </div>
 
 ## Quick start
 
-On Arch Linux, install the dependencies and run the app from source.
+On Arch Linux, build the Rust app and open the menu.
 
 ```sh
-sudo pacman -S --needed python gnupg python-requests
+sudo pacman -S --needed base-devel rust gnupg git
 git clone https://github.com/EasyAntiCheatSoftware/discord-backup-linux.git
 cd discord-backup-linux
 ./run.sh
 ```
 
-Other Linux distributions need Python 3.10+, GnuPG 2.4+ and Requests. Run `python3 tools/install_desktop.py` for a desktop shortcut or `./build-arch.sh` to build an Arch package. [Arch build and install steps](builds/v1.8.0)
+The first run compiles the program. Other Linux distributions need a recent stable Rust toolchain, a C toolchain and GnuPG 2.4+ with OCB support. Run `./run.sh install-desktop` to add the app to your applications menu. For a native Arch package, use [the build guide](docs/RELEASING.md).
 
-[View the terminal menu](builds/v1.8.0/screenshots/menu.png) · [View a partial backup summary](builds/v1.8.0/screenshots/warnings.png)
+[Main menu](docs/screenshots/menu.png) · [Completed backup](docs/screenshots/backup.png) · [Partial backup](docs/screenshots/warnings.png)
 
 ## Back up
 
-Choose **1 · Back up account**. Scan installed Discord apps, opt in to browser scanning, or enter a token in a hidden prompt. Choose whether to create invitations and set a backup passphrase of at least 12 characters.
+Choose **1 · Back up account** and select a source.
+
+| Source | What you get |
+| --- | --- |
+| [Discord data ZIP](https://support.discord.com/hc/en-us/articles/360004957991-Your-Discord-Data-Package) | Offline import of your profile, relationships, server list, folders, DM contacts and groups where present. Leave the ZIP intact. |
+| [Sign in with Discord](docs/USAGE.md#browser-sign-in) | A fresh server list and available profile images. Requires your Discord application ID and a one-time redirect setup. |
+
+**Coming from 1.x?** Your existing encrypted and legacy JSON backups still open. Version 2 uses browser authorization or an exported ZIP. Session scanning, raw user tokens and private settings writes are retired. Old schedules need [new credentials and units](docs/USAGE.md#scheduled-backups).
+
+The app shows an account estimate before collection and keeps up to five timing samples per account and mode. Files go to `~/.local/share/discord-backup-linux/backups` by default. [Optional bot-created invitations](docs/USAGE.md#invitations) require an explicit channel list and confirmation.
 
 > [!IMPORTANT]
-> Keep your backup passphrase somewhere safe. It unlocks the file on any machine, and there is no reset.
-
-| What gets saved | How you can use it |
-| --- | --- |
-| Server and group memberships, with optional invitations | Follow saved invite links |
-| Friends, blocked users, requests, and DM contacts | Find profiles and manage relationships |
-| Profile images and bio | Export and reapply them |
-| Server folders and GIF settings | Preview and apply a settings restore |
-
-The app stores encrypted files in `~/.local/share/discord-backup-linux/backups` by default. It shows a whole-account estimate before the main backup and updates it on one line. A first run gives a rough estimate, which adjusts as Discord responds.
+> Choose a passphrase of at least 12 characters. Keep it separate from the backup. There is no reset. The original Discord ZIP still contains personal data after import.
 
 ## Recover
 
-Choose **2 · Recover a backup** and pick a recent file or enter a custom file or folder path. After unlocking, you can:
+Choose **2 · Recover a backup**. Pick a recent file, enter a different folder or paste a file path. Unlock once, then choose a recovery method.
 
-- Export an offline recovery page with saved links, profile files, and warnings.
-- Use your own bot to organize links and contacts in private Discord channels. You still join servers and send friend requests yourself. [Bot setup and limits](docs/RECOVERY_HUB.md)
-- Preview a folder or GIF settings restore. Applying it saves an encrypted rollback first. [Settings restore details](docs/USAGE.md#settings-restores)
+- **Offline page** — Find profiles and saved invitations, extract profile files and view server folders. Legacy GIF settings can be exported as raw data.
+- **[Private bot hub](docs/RECOVERY_HUB.md)** — Organize saved links in a trusted server. You join servers, add friends and make profile changes in Discord.
+- **Details and warnings** — Check what was saved. Interrupted runs keep a usable encrypted `-partial.bkup` when a checkpoint succeeds. The decrypted status follows the file even if you rename it.
 
-**Partial backups** keep the data collected so far in an encrypted `-partial.bkup` file. The terminal summary shows up to three warnings. The recovery page and `inspect` show the full list.
-
-**Moving to another machine?** Copy the encrypted file and use the same passphrase. You can unlock it with GnuPG 2.4+ on Linux, macOS, or Windows without installing the app. [Standalone unlock instructions](UNLOCK_BACKUP.md)
+**Switching computers?** Copy the encrypted file. The [standalone unlock guide](UNLOCK_BACKUP.md) covers Linux, macOS and Windows using GnuPG and your passphrase.
 
 ## Command line
 
 ```sh
-./run.sh backup --no-invites
+./run.sh backup --package ~/Downloads/package.zip
 ./run.sh recover /path/to/backups
 ./run.sh inspect /path/to/file.bkup
+./run.sh export /path/to/file.bkup --output ~/discord-recovery
 ./run.sh --help
 ```
 
-Use `discord-backup` in place of `./run.sh` if you installed the Arch package. The usage guide covers scheduled backups, account scanning, storage, and diagnostics. [All commands and advanced usage](docs/USAGE.md)
+Use `discord-backup` in place of `./run.sh` after installing the Arch package.
 
-> This unofficial app uses normal account tokens and private endpoints. Discord prohibits normal-account automation and may terminate accounts that use it. [Discord policy](https://support.discord.com/hc/en-us/articles/115002192352-Automated-User-Accounts-Self-Bots)
-
-[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Review notes](docs/REVIEW.md) · [Security](SECURITY.md) · [Attribution](NOTICE)
+[Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Architecture](docs/ARCHITECTURE.md) · [Checks](docs/REVIEW.md) · [Security](SECURITY.md) · [Attribution](NOTICE)

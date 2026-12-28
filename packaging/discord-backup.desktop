@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Discord Backup
-Comment=Back up your account and generate a local recovery guide
-Exec=discord-backup
+Comment=Encrypt a Discord backup or open a recovery guide
+Exec=discord-backup --color always
 Icon=utilities-terminal
 Terminal=true
 Categories=Utility;Archiving;

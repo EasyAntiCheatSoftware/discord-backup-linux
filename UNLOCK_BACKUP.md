@@ -1,6 +1,6 @@
 # Unlock an encrypted backup
 
-The same `.bkup` file works on the original machine or another machine. You need the **backup passphrase** you chose when creating it. A Discord token is not needed to inspect, decrypt or export a backup. Keep your passphrase separately; there is no reset or recovery key.
+The same `.bkup` file works on the original machine or another machine. You need the **backup passphrase** you chose when creating it. Inspection, decryption and export work offline. Keep your passphrase separately; there is no reset or recovery key.
 
 ## With the app — same machine or another Linux machine
 
@@ -11,7 +11,7 @@ The same `.bkup` file works on the original machine or another machine. You need
 
 The export includes saved profile images, bio, contact/profile links, server/group invitations and warnings. It contains **decrypted personal data**. Keep that directory private. Export requires a new directory so it cannot overwrite a previous export.
 
-The equivalent terminal commands are:
+You can also use the terminal.
 
 ```sh
 ./run.sh inspect /path/to/backup.bkup
@@ -19,7 +19,7 @@ The equivalent terminal commands are:
 xdg-open "$HOME/discord-recovery/index.html"
 ```
 
-Use `discord-backup` instead of `./run.sh` if you installed the Arch package. `inspect` prints a summary and warnings; `export` creates the recovery page and extracts supported images. Neither contacts Discord. On another Linux machine, install the app and its dependencies, copy only the encrypted backup across, and use the same commands/passphrase. Do not copy an unattended token or passphrase file just to unlock a backup.
+Use `discord-backup` instead of `./run.sh` if you installed the Arch package. `inspect` prints a summary and warnings; `export` creates the recovery page and extracts supported images. Neither contacts Discord. On another Linux machine, install the app and its dependencies, copy only the encrypted backup across, and use the same commands/passphrase. Keep scheduled credentials and passphrase files separate.
 
 ## Without the app — GnuPG 2.4 or newer
 
@@ -29,7 +29,7 @@ The format starts with the eight bytes `DBLENC1` plus a newline. Everything afte
 
 ### Linux or macOS
 
-From the directory containing your backup:
+Run these commands from the directory containing your backup.
 
 ```sh
 umask 077
@@ -38,27 +38,17 @@ tail -c +9 "backup.bkup" | gpg --verbose --output "backup.json" --decrypt
 
 Replace `backup.bkup` with its real filename. GnuPG asks for the passphrase; do not put the passphrase in the command. Choose a new output filename if `backup.json` exists. Accept the output only when GnuPG reports successful decryption without integrity errors. Discard a partial output file left by a failed decryption.
 
-New partial files end in `-partial.bkup`; GnuPG's verbose output also identifies their embedded name as `backup-partial.json`. After **successful** decryption, show the authenticated status with Python 3's standard library, without installing this app:
+New partial files end in `-partial.bkup`; GnuPG's verbose output also identifies their embedded name as `backup-partial.json`. After **successful** decryption, open the JSON locally and look for `status`, `recovery_notice`, `sections` and `warnings`. If you have jq installed, run the following command.
 
 ```sh
-python3 - <<'PY'
-import json
-from pathlib import Path
-data = json.loads(Path("backup.json").read_text(encoding="utf-8"))
-print("Backup status:", str(data.get("status", "legacy / unknown")).upper())
-print(data.get("recovery_notice", "Check sections and warnings before recovery."))
-for section, state in data.get("sections", {}).items():
-    print(f"  {section}: {state}")
-for warning in data.get("warnings", []):
-    print("Warning:", warning)
-PY
+jq '{status, interrupted, recovery_notice, sections, warnings}' backup.json
 ```
 
-If Python 3 is unavailable, open `backup.json` in a text editor: `status` and `recovery_notice` are near the beginning, followed by section status. The file name is a hint; the successfully decrypted JSON is authoritative, including for older or renamed backups.
+The decrypted status is authoritative even if the backup was renamed. Older files may have no status.
 
 ### Windows PowerShell
 
-Install GnuPG 2.4+ and make sure `gpg` is available in your terminal. Choose unused filenames for the intermediate message and decrypted output:
+Install GnuPG 2.4+ and make sure `gpg` is available in your terminal. Choose unused filenames for the intermediate message and decrypted output.
 
 ```powershell
 if ((Test-Path "backup.gpg") -or (Test-Path "backup.json")) {
@@ -83,7 +73,7 @@ $data.sections | Format-List
 $data.warnings | ForEach-Object { Write-Warning $_ }
 ```
 
-GnuPG asks for the passphrase. `backup.gpg` remains encrypted. `backup.json` is plaintext, so protect it. The Windows instructions unlock the file; they do not install a Windows version of this Linux app.
+GnuPG asks for the passphrase. `backup.gpg` remains encrypted. `backup.json` is plaintext, so protect it. The Linux app itself is optional for decryption.
 
 ## After unlocking
 
@@ -91,7 +81,7 @@ GnuPG asks for the passphrase. `backup.gpg` remains encrypted. `backup.json` is 
 
 An intentionally partial backup is still a complete authenticated encrypted file. That is different from corrupted/truncated ciphertext or plaintext left by a failed decryption: discard failed-decryption output. A forced kill or disk failure can preserve only the last successful checkpoint. Older partial backups may lack the filename marker; check their decrypted status.
 
-The original `.bkup` stays encrypted and unchanged. Reading/exporting is offline; applying a saved folder/GIF layout is a separate operation that requires live account authentication and explicit apply.
+The original encrypted file stays unchanged. Inspection and export work offline. Apply folder order manually. Version 2 exports legacy GIF settings as raw data.
 
 ## If it does not unlock
 
